@@ -1,0 +1,51 @@
+
+name: Predictive Maintenance MLOps Pipeline
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'data/processed/**'
+      - '.github/workflows/ml_pipeline.yml'
+  workflow_dispatch:
+
+jobs:
+  data-preparation:
+    name: Upload Training and Testing Data
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify processed data
+        run: |
+          ls -lh data/processed/
+          test -f data/processed/train.csv
+          test -f data/processed/test.csv
+
+      - name: Upload data as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: processed-training-data
+          path: data/processed/
+          retention-days: 7
+
+  model-building:
+    name: Download Data for Model Building
+    needs: data-preparation
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download training and testing data
+        uses: actions/download-artifact@v4
+        with:
+          name: processed-training-data
+          path: data/processed/
+
+      - name: Verify downloaded data
+        run: |
+          ls -lh data/processed/
+          test -f data/processed/train.csv
+          test -f data/processed/test.csv
