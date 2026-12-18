@@ -32,12 +32,21 @@ jobs:
           path: data/processed/
           retention-days: 7
 
+  
   model-building:
-    name: Download Data for Model Building
+    name: Train and Save Model
     needs: data-preparation
     runs-on: ubuntu-latest
 
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
       - name: Download training and testing data
         uses: actions/download-artifact@v4
         with:
@@ -49,3 +58,19 @@ jobs:
           ls -lh data/processed/
           test -f data/processed/train.csv
           test -f data/processed/test.csv
+
+      - name: Install dependencies
+        run: |
+          pip install pandas scikit-learn joblib
+
+      - name: Train and evaluate model
+        run: python src/train_model.py
+
+      - name: Upload trained model
+        uses: actions/upload-artifact@v4
+        with:
+          name: trained-random-forest-model
+          path: best_random_forest_model.pkl
+          retention-days: 7
+
+
