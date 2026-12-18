@@ -16,8 +16,8 @@ TEST_PATH = Path("data/processed/test.csv")
 MODEL_PATH = Path("best_random_forest_model.pkl")
 
 # Load datasets
-train_df = pd.read_csv(TRAIN_PATH)
-test_df = pd.read_csv(TEST_PATH)
+train_df = pd.read_csv(TRAIN_PATH, sep="\t")
+test_df = pd.read_csv(TEST_PATH, sep="\t")
 
 # Separate features and target
 target = "Engine Condition"
